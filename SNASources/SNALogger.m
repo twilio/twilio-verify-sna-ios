@@ -13,20 +13,32 @@
 // Array to store log entries during a session
 static NSMutableArray<NSString *> *logs;
 
++ (void)initialize {
+    if (self == [SNALogger class]) {
+        logs = [NSMutableArray array];
+    }
+}
+
 // Start a new session by clearing existing logs
 + (void)startNewSession {
-    logs = [NSMutableArray array];
+    @synchronized (self) {
+        [logs removeAllObjects];
+    }
 }
 
 // Record a log entry with time, line, and message
 + (void)log:(NSString *)message lineNumber:(NSInteger)lineNumber {
     NSString *logEntry = [NSString stringWithFormat:@"%@ [Line %ld]: %@", [NSDate date], (long)lineNumber, message];
-    [logs addObject:logEntry];
+    @synchronized (self) {
+        [logs addObject:logEntry];
+    }
 }
 
 // Get all logs as a single string
 + (NSString *)getText {
-    return [logs componentsJoinedByString:@"\n"];
+    @synchronized (self) {
+        return [logs componentsJoinedByString:@"\n"];
+    }
 }
 
 @end

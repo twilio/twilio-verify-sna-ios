@@ -76,6 +76,7 @@ public final class LegacyCellularConnection: CellularConnectionProtocol {
         }
 
         queue.async { [session] in
+            SNALogger.startNewSession()
             let sessionResult = session.performRequest(url)
             Logger.log("Legacy cellular logs:\n\(SNALogger.getText() ?? "")", lineNumber: #line)
 
