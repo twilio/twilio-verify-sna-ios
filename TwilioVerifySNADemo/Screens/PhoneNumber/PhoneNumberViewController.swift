@@ -33,6 +33,7 @@ final class PhoneNumberViewController: UIViewController {
     @IBOutlet private var phoneCountryCodeTextField: UITextField!
     @IBOutlet private var activityIndicator: UIActivityIndicatorView!
     @IBOutlet private var timeoutButton: UIButton!
+    @IBOutlet private var cellularImplementationButton: UIButton!
 
     // MARK: - Properties
 
@@ -43,7 +44,7 @@ final class PhoneNumberViewController: UIViewController {
      this instance on your ViewModel/Presenter or logic layer
      */
     #if canImport(TwilioVerifySNA)
-    private lazy var twilioVerify: TwilioVerifySNA = TwilioVerifySNABuilder.build()
+    private lazy var twilioVerify: TwilioVerifySNA = TwilioVerifySNABuilder.build(cellularImplementation: .legacy)
     #endif
 
     /**
@@ -74,6 +75,7 @@ final class PhoneNumberViewController: UIViewController {
         configureUI()
         retrieveSavedInput()
         updateTimeoutButtonAppearance()
+        updateCellularImplementationButtonAppearance()
 
         view.addGestureRecognizer(
             UITapGestureRecognizer(
@@ -169,6 +171,14 @@ final class PhoneNumberViewController: UIViewController {
                 self?.showGenericError("Can't reach any server using cellular network")
             }
         }
+        #endif
+    }
+
+    @IBAction private func didTapCellularImplementationButton(_ sender: Any) {
+        #if canImport(TwilioVerifySNA)
+        twilioVerify.cellularImplementation =
+            twilioVerify.cellularImplementation == .legacy ? .networkFramework : .legacy
+        updateCellularImplementationButtonAppearance()
         #endif
     }
 
@@ -377,6 +387,7 @@ extension PhoneNumberViewController {
             self.phoneNumberTextField.isEnabled = !self.activityIndicator.isAnimating
             self.phoneCountryCodeTextField.isEnabled = !self.activityIndicator.isAnimating
             self.backendUrlTextField.isEnabled = !self.activityIndicator.isAnimating
+            self.cellularImplementationButton.isEnabled = !self.activityIndicator.isAnimating
         }
     }
 
@@ -483,6 +494,15 @@ extension PhoneNumberViewController {
         } else {
             timeoutButton?.setTitle("Timeout", for: .normal)
         }
+    }
+
+    private func updateCellularImplementationButtonAppearance() {
+        #if canImport(TwilioVerifySNA)
+        let title = twilioVerify.cellularImplementation == .legacy ? "Legacy" : "Network"
+        cellularImplementationButton?.setTitle(title, for: .normal)
+        #else
+        cellularImplementationButton?.isHidden = true
+        #endif
     }
 
     /// Starts the countdown timer displayed on the timeout button.
